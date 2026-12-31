@@ -1,0 +1,11 @@
+<!-- Scalable launcher artwork: the Coastline Run mark above a stylized car. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#10191d"/>
+  <path d="M75 119h362v78H180v48h205v74H180v75H75z" fill="#d3ff5a"/>
+  <path d="M120 338h272l-27-68a35 35 0 0 0-32-21H190a35 35 0 0 0-32 21z" fill="#41b99a"/>
+  <path d="M199 267h118l22 49H177z" fill="#9de7ff"/>
+  <path d="M146 337v35m216-35v35" stroke="#f4f6ed" stroke-linecap="round" stroke-width="18"/>
+  <circle cx="184" cy="376" r="28" fill="#172126"/>
+  <circle cx="329" cy="376" r="28" fill="#172126"/>
+  <path d="M107 319h39m216 0h43" stroke="#f4f6ed" stroke-linecap="round" stroke-width="14"/>
+</svg>

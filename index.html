@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Configure mobile sizing, browser chrome color, and search/share metadata. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#10191d" />
+    <meta name="description" content="Race five low-poly cars across three original tracks in Coastline Run." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Coastline Run</title>
+    <!-- Load install metadata and locally stored app artwork/styles. -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="game" class="menu-mode" aria-label="Coastline Run 3D racing game">
+      <!-- Three.js renders the track and cars into this full-screen canvas. -->
+      <canvas id="scene" aria-label="3D driving view"></canvas>
+
+      <!-- Persistent branding, race timing, track name, and pause action. -->
+      <header class="top-bar">
+        <div class="brand"><span class="brand-mark">C</span><span>COASTLINE <b>RUN</b></span></div>
+        <section class="race-hud" id="race-hud" aria-live="polite" hidden>
+          <div><span class="hud-caption">LAP</span><strong id="lap-counter">1 / 3</strong></div>
+          <div><span class="hud-caption">TIME</span><strong id="race-timer">00:00.00</strong></div>
+        </section>
+        <div class="track-label"><span class="live-dot"></span> <span id="track-label-name">NIGHT CITY</span></div>
+        <button id="pause-button" class="icon-button pause-button" type="button" aria-label="Pause race" hidden>Ⅱ</button>
+      </header>
+
+      <!-- Live speed readout and keyboard guidance for the current driving state. -->
+      <section class="speed-panel" aria-live="polite">
+        <span class="panel-caption">SPEED</span>
+        <div class="speed-readout"><strong id="speed">000</strong><span>KM/H</span></div>
+        <div class="speed-track"><span id="speed-fill"></span></div>
+        <span class="gear-label" id="drive-status">READY</span>
+      </section>
+
+      <div class="hint" id="hint">WASD / ARROWS TO DRIVE <span>·</span> SHIFT TO BRAKE</div>
+
+      <!-- Large touch targets for steering, nitro, braking, and acceleration. -->
+      <nav class="touch-controls" aria-label="Driving controls">
+        <div class="steering-controls">
+          <button class="control-button steer" data-control="left" type="button" aria-label="Steer left">‹</button>
+          <button class="control-button steer" data-control="right" type="button" aria-label="Steer right">›</button>
+        </div>
+        <div class="pedal-controls">
+          <button class="control-button nitro" data-control="nitro" type="button" aria-label="Nitro boost"><span>BOOST</span><b>↯</b></button>
+          <button class="control-button brake" data-control="brake" type="button" aria-label="Brake"><span>BRAKE</span></button>
+          <button class="control-button gas" data-control="gas" type="button" aria-label="Accelerate"><span>GAS</span><b>›</b></button>
+        </div>
+      </nav>
+
+      <!-- Main menu for car/track selection and access to player settings. -->
+      <section class="start-screen" id="start-screen">
+        <div class="start-card">
+          <div class="eyebrow">YOUR DRIVE STARTS HERE</div>
+          <h1>Find your<br /><em>line.</em></h1>
+          <p>Five machines. Three roads.<br />Find your line and take the lead.</p>
+          <div class="selection-panel">
+            <section class="selection-block" aria-label="Car selection">
+              <div class="selection-heading"><span>CHOOSE YOUR CAR</span><span id="car-class">COMPACT COUPE</span></div>
+              <div class="selection-main">
+                <button class="selector-arrow" id="previous-car" type="button" aria-label="Previous car">‹</button>
+                <div class="selection-info">
+                  <h2 id="car-name">PICO RS</h2>
+                  <div class="car-stats">
+                    <div><span>TOP SPEED</span><i><b id="speed-stat"></b></i></div>
+                    <div><span>ACCELERATION</span><i><b id="acceleration-stat"></b></i></div>
+                    <div><span>HANDLING</span><i><b id="handling-stat"></b></i></div>
+                  </div>
+                </div>
+                <button class="selector-arrow" id="next-car" type="button" aria-label="Next car">›</button>
+              </div>
+            </section>
+            <section class="selection-block map-selection" aria-label="Track selection">
+              <div class="selection-heading"><span>SELECT TRACK</span><span id="map-count">1 / 3</span></div>
+              <div class="selection-main">
+                <button class="selector-arrow" id="previous-map" type="button" aria-label="Previous track">‹</button>
+                <div class="selection-info">
+                  <h2 id="map-name">NIGHT CITY</h2>
+                  <p id="map-description">Neon-lit streets after dark.</p>
+                </div>
+                <button class="selector-arrow" id="next-map" type="button" aria-label="Next track">›</button>
+              </div>
+            </section>
+          </div>
+          <div class="menu-actions">
+            <button id="start-button" class="start-button" type="button">START RACE <span>→</span></button>
+            <button id="open-settings" class="menu-button" type="button">SETTINGS</button>
+          </div>
+          <div class="best-time">PERSONAL BEST <strong id="menu-best-time">--:--.--</strong></div>
+          <div class="start-footnote">LANDSCAPE RECOMMENDED <span>·</span> TOUCH OR KEYBOARD</div>
+        </div>
+      </section>
+
+      <!-- Audio, graphics, steering, save-reset, and app-install options. -->
+      <section class="settings-screen" id="settings-screen" aria-labelledby="settings-title" hidden>
+        <div class="settings-card">
+          <div class="eyebrow">MAKE IT YOURS</div>
+          <h2 id="settings-title">SETTINGS</h2>
+          <div class="setting-row volume-setting">
+            <label for="music-volume">MUSIC VOLUME <output id="music-volume-value">60%</output></label>
+            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.6" />
+          </div>
+          <div class="setting-row volume-setting">
+            <label for="effects-volume">SOUND EFFECTS <output id="effects-volume-value">75%</output></label>
+            <input id="effects-volume" type="range" min="0" max="1" step="0.05" value="0.75" />
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">GRAPHICS QUALITY</span>
+            <div class="setting-options" role="group" aria-label="Graphics quality">
+              <button class="option-button" type="button" data-quality="low">LOW</button>
+              <button class="option-button" type="button" data-quality="medium">MEDIUM</button>
+              <button class="option-button" type="button" data-quality="high">HIGH</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">STEERING</span>
+            <div class="setting-options" role="group" aria-label="Steering mode">
+              <button class="option-button" type="button" data-steering-mode="buttons">BUTTONS</button>
+              <button class="option-button" type="button" data-steering-mode="tilt">TILT</button>
+            </div>
+          </div>
+          <button id="enable-tilt" class="menu-button tilt-button" type="button" hidden>ENABLE / CALIBRATE TILT</button>
+          <p class="settings-status" id="settings-status" aria-live="polite"></p>
+          <div class="settings-actions">
+            <button id="reset-save-data" class="reset-button" type="button">RESET SAVE DATA</button>
+            <button id="install-button" class="menu-button" type="button" hidden>INSTALL APP</button>
+            <button id="close-settings" class="start-button" type="button">BACK <span>→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause overlay with controls to resume or abandon the current race. -->
+      <section class="pause-screen" id="pause-screen" aria-labelledby="pause-title" hidden>
+        <div class="pause-card">
+          <div class="eyebrow">SUNSET CIRCUIT</div>
+          <h2 id="pause-title">RACE PAUSED</h2>
+          <button id="resume-button" class="start-button" type="button">RESUME RACE <span>→</span></button>
+          <button id="pause-menu-button" class="menu-button" type="button">MAIN MENU</button>
+        </div>
+      </section>
+
+      <!-- Countdown prompt and post-race rankings/results overlay. -->
+      <section class="race-announcement" id="race-announcement" aria-live="assertive" hidden></section>
+      <section class="results-screen" id="results-screen" aria-labelledby="results-title" hidden>
+        <div class="results-card">
+          <div class="eyebrow" id="results-track">NIGHT CITY · 3 LAPS</div>
+          <h2 id="results-title">RACE <em>RESULTS</em></h2>
+          <p class="results-summary" id="results-summary"></p>
+          <ol class="results-list" id="results-list"></ol>
+          <div class="results-actions">
+            <button class="start-button" id="restart-button" type="button">RACE AGAIN <span>↻</span></button>
+            <button class="menu-button" id="menu-button" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Explain the recommended landscape orientation on narrow portrait screens. -->
+      <div class="orientation-notice">
+        <span class="rotate-icon">↻</span>
+        <strong>Turn your phone sideways</strong>
+        <span>Sunset Circuit is best played in landscape.</span>
+      </div>
+    </main>
+    <!-- Start the game module after the page controls have been created. -->
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>

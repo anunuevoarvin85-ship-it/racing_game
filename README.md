@@ -19,3 +19,4 @@ On Android, accessing a computer's `http://` network address is not considered `
 ## Sound
 
 Music and engine, nitro, and collision effects are synthesized in the browser. Audio starts after the first race-start gesture to satisfy mobile browser audio restrictions. Volume controls are in Settings.
+##
